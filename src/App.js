@@ -129,6 +129,7 @@ export default function GymLandingPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [cookieAccepted, setCookieAccepted] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -140,11 +141,44 @@ export default function GymLandingPage() {
   const autoplayRef = useRef(null);
   const fadeTimeoutRef = useRef(null);
   const audioRef = useRef(null);
+  const heroVideoRef = useRef(null);
   const fadeIntervalRef = useRef(null);
 
   const TARGET_VOLUME = 0.35;
   const FADE_DURATION = 900;
   const FADE_STEP_MS = 60;
+
+  // Garantisce autoplay affidabile del video drone anche su Safari/iOS
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    video.defaultMuted = true;
+    video.muted = true;
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => setIsVideoPlaying(true))
+        .catch(() => setIsVideoPlaying(false));
+    }
+  }, []);
+
+  const toggleHeroVideo = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      video.muted = true;
+      video
+        .play()
+        .then(() => setIsVideoPlaying(true))
+        .catch(() => setIsVideoPlaying(false));
+    } else {
+      video.pause();
+      setIsVideoPlaying(false);
+    }
+  };
 
   // Aggiorna ogni secondo per countdown live e sparizione automatica promo scadute
   useEffect(() => {
@@ -427,7 +461,22 @@ export default function GymLandingPage() {
           Il tuo browser non supporta l'audio HTML5.
         </audio>
 
+        {/* HERO CON VIDEO DRONE A TUTTO SCHERMO */}
         <section className="hero-section">
+          <video
+            ref={heroVideoRef}
+            className="hero-video-bg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/hero.jpeg"
+          >
+            <source src="/drone.mp4" type="video/mp4" />
+          </video>
+
+          <div className="hero-video-overlay" />
           <div className="hero-glow" />
 
           <div className="container hero-grid">
@@ -505,44 +554,50 @@ export default function GymLandingPage() {
               </div>
             </div>
 
-            <div className="hero-column">
-              <div className="hero-card">
-                <img
-                  src="/hero.jpeg"
-                  alt="Allenamento palestra SIN GYM"
-                  className="hero-image"
-                />
-                <div className="hero-overlay" />
+            <div className="hero-column hero-column-right">
+              <div className="hero-glass-panel">
+                <div className="hero-glass-top">
+                  <div className="hero-top-tag">
+                    <span>H24 / 7 GIORNI</span>
+                    <span className="hero-top-tag-dot" />
+                    <span>SEREN DEL GRAPPA (BL)</span>
+                  </div>
 
-                <div className="hero-top-tag">
-                  <span>H24 / 7 GIORNI</span>
-                  <span className="hero-top-tag-dot" />
-                  <span>SEREN DEL GRAPPA (BL)</span>
+                  <button
+                    type="button"
+                    className="hero-video-toggle"
+                    onClick={toggleHeroVideo}
+                    aria-label={
+                      isVideoPlaying
+                        ? "Metti in pausa il video di sfondo"
+                        : "Avvia il video di sfondo"
+                    }
+                  >
+                    {isVideoPlaying ? "❚❚ Pausa" : "▶ Play"}
+                  </button>
                 </div>
 
-                <div className="hero-overlay-content">
-                  <div>
-                    <div className="section-kicker">SIN GYM</div>
-                    <div className="hero-overlay-title">
-                      No excuses. Just results.
+                <div>
+                  <div className="section-kicker">SIN GYM</div>
+                  <div className="hero-overlay-title">
+                    No excuses. Just results.
+                  </div>
+                </div>
+
+                <div className="hero-stats">
+                  <div className="stat-card">
+                    <div className="stat-label">Focus</div>
+                    <div className="stat-value">
+                      Forza • Definizione • Energia
                     </div>
                   </div>
 
-                  <div className="hero-stats">
-                    <div className="stat-card">
-                      <div className="stat-label">Focus</div>
-                      <div className="stat-value">
-                        Forza • Definizione • Energia
-                      </div>
+                  <div className="stat-card stat-card-highlight">
+                    <div className="stat-label stat-label-highlight">
+                      Coaching su richiesta
                     </div>
-
-                    <div className="stat-card stat-card-highlight">
-                      <div className="stat-label stat-label-highlight">
-                        Coaching su richiesta
-                      </div>
-                      <div className="stat-value stat-value-highlight">
-                        Un coach. Solo per te.
-                      </div>
+                    <div className="stat-value stat-value-highlight">
+                      Un coach. Solo per te.
                     </div>
                   </div>
                 </div>
