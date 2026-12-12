@@ -15,15 +15,15 @@ export const PROMOS = [
       "Quota di iscrizione inclusa nel prezzo",
       "Riservata a chi arriva da un'altra palestra del territorio",
     ],
-    // Data inizio opzionale (se omessa è subito attiva)
     startDate: "2026-12-01T00:00:00+01:00",
-    // Dopo questa data e ora la promo scompare automaticamente
     endDate: "2027-01-31T23:59:59+01:00",
     expiryLabel: "Valida fino al 31/01/2027",
     whatsappText:
       "Ciao, ho un abbonamento attivo in un'altra palestra e vorrei attivare la promo 8 MESI a 299€ con iscrizione inclusa!",
     urgent: true,
   },
+
+  /* === PROMO FEDELTÀ LATENTE (per riattivarla rimuovi questa riga e il simbolo finale) ===
   {
     id: "promo-fedelta-2027",
     badge: "PROMO FEDELTÀ",
@@ -41,11 +41,11 @@ export const PROMOS = [
       "Continuità e massima libertà di allenamento",
     ],
     startDate: "2026-12-01T00:00:00+01:00",
-    // Modifica qui la data se la Promo Fedeltà ha una scadenza diversa
     endDate: "2027-01-31T23:59:59+01:00",
     expiryLabel: "Offerta a tempo limitato",
     whatsappText:
       "Ciao, sono già iscritto e vorrei bloccare la Promo Fedeltà Annuale 12 mesi a 420€!",
     urgent: false,
   },
+  === FINE PROMO LATENTE === */
 ];
